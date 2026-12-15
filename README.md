@@ -2,13 +2,27 @@
 
 # SpaceCadetPinball
 
-Reverse engineering of `3D Pinball for Windows - Space Cadet`, the pinball game bundled with Windows, as a cross-platform C++ port on SDL3.
-It runs on desktop Windows, Linux and macOS and plays the original data files from either the Windows or the Full Tilt! Pinball release.
-This fork also plays Full Tilt!'s Dragon's Keep from `DRAGON.DAT` and Skulduggery from `PIRATES.DAT` ([Dragon's Keep](docs/setup.md#dragons-keep), [Skulduggery](docs/setup.md#skulduggery)).
+![Space Cadet pinball table in SpaceCadetPinball](Screenshots/screenshot-1.jpg)
 
-This is [simonsteiner's fork](https://github.com/simonsteiner/SpaceCadetPinball) of [k4zmu2a/SpaceCadetPinball](https://github.com/k4zmu2a/SpaceCadetPinball). Work happens on `main`; `master` tracks upstream. Dated work plans are in [`docs/plan/`](docs/plan/); the newest is current.
+The classic Windows pinball table, reverse-engineered from `3D Pinball for Windows - Space Cadet` and rebuilt as a cross-platform C++ port on SDL3. It runs on desktop Windows, Linux and macOS and plays the original data files from either the Windows or the Full Tilt! Pinball release. This fork also plays Full Tilt!'s Dragon's Keep from `DRAGON.DAT` and Skulduggery from `PIRATES.DAT` ([Dragon's Keep](docs/setup.md#dragons-keep), [Skulduggery](docs/setup.md#skulduggery)).
 
-## Quickstart
+## macOS build (experimental)
+
+This fork publishes a packaged macOS build: **[Space Cadet Pinball 2.1.1 DEV — macOS universal](https://github.com/fabzter/SpaceCadetPinball/releases/tag/v2.1.1-dev-macos.1)**.
+
+* Experimental developer build (`2.1.1 DEV`), not an official upstream release.
+* Universal app for Apple Silicon and Intel Macs; requires macOS 13.3 or newer.
+* Built from source, checked for game data, and smoke-tested on Apple Silicon only — it has not been tested on an Intel Mac.
+* Ad-hoc signed but **not notarized**, so macOS may show a security warning when you open it.
+* Third-party licenses are included in the disk image.
+
+**No game data is included.** You need files from a copy you own: `PINBALL.DAT` together with its sound and music files (and optionally `PINBALL.EXE` for the original message font). You may put them in `~/Library/Application Support/SpaceCadetPinball/` or another location documented by the project ([where game data goes](docs/setup.md#game-data)).
+
+## About this fork
+
+This is [fabzter's fork](https://github.com/fabzter/SpaceCadetPinball) of [simonsteiner's fork](https://github.com/simonsteiner/SpaceCadetPinball), which is itself a fork of [k4zmu2a/SpaceCadetPinball](https://github.com/k4zmu2a/SpaceCadetPinball). The default branch here is `master`; dated work plans are in [`docs/plan/`](docs/plan/), and the newest is current.
+
+## Quickstart (Linux)
 
 ```bash
 sudo apt install cmake build-essential ninja-build libsdl3-dev libsdl3-mixer-dev  # Debian testing; Ubuntu has no SDL3_mixer yet
@@ -82,3 +96,7 @@ Platforms covered by this project: desktop Windows, Linux and macOS.
 I did not find it, decompiled game worked in x64 mode on the first try.\
 It was either lost in decompilation or introduced in x64 port/not present in x86 build.\
 Based on public description of the bug (no ball collision), I guess that the bug was in `TEdgeManager::TestGridBox`
+
+## License
+
+The source code is available under the [MIT License](LICENSE), Copyright (c) 2020-2021 Andrey Muzychenko. The original game's data files — `PINBALL.DAT`, its sound and music files, `PINBALL.EXE`, Full Tilt!'s `.DAT` files and related assets — are not included or distributed by this project; use only files from a copy you own.
