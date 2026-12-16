@@ -438,6 +438,30 @@ target_link_libraries(bidi-harness imgui ${SDL_LIBRARIES})
 # In the build folder, not bin/ with the game
 set_target_properties(bidi-harness PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
+# Headless regression checks for table text placement and fonts; no game data or graphics backend is needed.
+add_executable(text-harness EXCLUDE_FROM_ALL
+        tools/text-harness.cpp
+        SpaceCadetPinball/TTextBox.cpp
+        SpaceCadetPinball/TTextBoxMessage.cpp
+        SpaceCadetPinball/DefinitiveTheme.cpp
+        SpaceCadetPinball/translations.cpp
+        ${SCP_FONT_DATA}
+        )
+target_include_directories(text-harness PRIVATE SpaceCadetPinball)
+target_link_libraries(text-harness imgui)
+set_target_properties(text-harness PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        WIN32_EXECUTABLE OFF
+        )
+if(MSVC)
+    target_compile_options(text-harness PRIVATE /utf-8)
+endif()
+add_custom_target(check-text
+        COMMAND text-harness "${CMAKE_CURRENT_SOURCE_DIR}/third_party/fonts/Exo2-Regular.ttf"
+        DEPENDS text-harness
+        VERBATIM
+        )
+
 # Only the game target gets the extra warnings, not vendored SDL and ImGui.
 # Unused parameters are allowed: overrides and callbacks have the signatures their interfaces set.
 if(SCP_WARNINGS)
@@ -454,11 +478,12 @@ if(SCP_SANITIZERS)
         message(FATAL_ERROR "SCP_SANITIZERS needs GCC or Clang")
     endif()
     set(SCP_SANITIZER_FLAGS -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
-    # All targets are instrumented; only the executable is linked (a static library has no link step)
-    foreach(target SpaceCadetPinball imgui tinysoundfont mmpx)
+    # Instrument the game, its libraries and the text harness.
+    foreach(target SpaceCadetPinball imgui tinysoundfont mmpx text-harness)
         target_compile_options(${target} PRIVATE ${SCP_SANITIZER_FLAGS})
     endforeach()
     target_link_options(SpaceCadetPinball PRIVATE ${SCP_SANITIZER_FLAGS})
+    target_link_options(text-harness PRIVATE ${SCP_SANITIZER_FLAGS})
 endif()
 
 # On Windows with installed SDL packages, copy the DLLs next to the executable

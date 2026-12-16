@@ -79,6 +79,13 @@ jobs:
         run: cmake --build --preset "$PRESET" --parallel 4
         shell: bash
 
+      - name: Check table text and font fallback
+        if: matrix.preset != 'mingw' && matrix.preset != 'web'
+        env:
+          PRESET: ${{ matrix.preset }}
+        run: cmake --build --preset "$PRESET" --target check-text --parallel 4
+        shell: bash
+
       - name: Check the web build holds no game data
         if: matrix.preset == 'web'
         run: tools/check-no-game-data.sh bin

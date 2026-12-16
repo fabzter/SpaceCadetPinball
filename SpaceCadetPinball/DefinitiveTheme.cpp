@@ -162,8 +162,8 @@ namespace
 	{
 		// The arrays are the program's or FallbackData; the atlas only reads them
 		config.FontDataOwnedByAtlas = false;
-		// ImGui's own font is 13 pixels, and table text boxes drawn with ImGui size themselves from the base size
-		config.SizePixels = 13;
+		// Table boxes size text from the base font. Merges inherit that font's size, which is implicit for Classic.
+		config.SizePixels = config.MergeMode ? 0 : 13;
 		ImFormatString(config.Name, IM_COUNTOF(config.Name), "%s", name);
 		return atlas->AddFontFromMemoryTTF(const_cast<unsigned char*>(data), static_cast<int>(size), 0, &config);
 	}
@@ -182,10 +182,8 @@ namespace
 		AddFont(atlas, name, data, size, config);
 	}
 
-	ImFont* AddTextFont(ImFontAtlas* atlas, const char* name, const unsigned char* data, unsigned int size)
+	void MergeTextFallbacks(ImFontAtlas* atlas, float lineHeight)
 	{
-		auto font = AddFont(atlas, name, data, size);
-		auto lineHeight = LineHeightInEms(data, size);
 		MergeFont(atlas, "Noto Sans Greek", DefinitiveFont_NotoSans_Greek, DefinitiveFont_NotoSans_Greek_Size,
 				  lineHeight);
 		MergeFont(atlas, "Noto Sans Hebrew", DefinitiveFont_NotoSansHebrew_Regular,
@@ -196,6 +194,12 @@ namespace
 		// Last, so it only fills in what the embedded fonts lack
 		if (!FallbackData.empty())
 			MergeFont(atlas, "Fallback", FallbackData.data(), FallbackData.size(), lineHeight, FallbackIndex);
+	}
+
+	ImFont* AddTextFont(ImFontAtlas* atlas, const char* name, const unsigned char* data, unsigned int size)
+	{
+		auto font = AddFont(atlas, name, data, size);
+		MergeTextFallbacks(atlas, LineHeightInEms(data, size));
 		return font;
 	}
 
@@ -214,6 +218,16 @@ namespace
 void DefinitiveTheme::AddFonts(ImFontAtlas* atlas, const std::string& fontFile)
 {
 	ReadFallback(fontFile);
+	// ImGui looks up each glyph in source order. Keep Classic's built-in face first; supplement it rather than
+	// replacing it, and don't merge anything into an explicitly configured player font.
+	if (fontFile.empty() && atlas->Sources.Size == 1)
+	{
+		const auto& base = atlas->Sources[0];
+		auto lineHeight = LineHeightInEms(static_cast<const unsigned char*>(base.FontData), base.FontDataSize);
+		MergeFont(atlas, "Exo 2", DefinitiveFont_Exo2_Regular, DefinitiveFont_Exo2_Regular_Size, lineHeight);
+		MergeTextFallbacks(atlas, lineHeight);
+	}
+
 	Text = AddTextFont(atlas, "Exo 2", DefinitiveFont_Exo2_Regular, DefinitiveFont_Exo2_Regular_Size);
 	Heading = AddTextFont(atlas, "Exo 2 SemiBold", DefinitiveFont_Exo2_SemiBold, DefinitiveFont_Exo2_SemiBold_Size);
 	Digits =

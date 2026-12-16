@@ -44,9 +44,9 @@ public:
 		Off,
 	};
 
-	// Adds the fonts to the atlas: Exo 2 with Noto for Greek, Hebrew and Arabic merged in, then the Font File option's
-	// font if there is one, else a system font for Chinese, Japanese and Korean when one of those is the language.
-	// Call it once per atlas, after the atlas has its default font, so Classic keeps that.
+	// Adds Exo 2 with Noto and the Font File option's font (or an optional system CJK font for the current language).
+	// Call once per atlas, after adding just the Classic font. If there is no Font File option, Classic also gets
+	// fallback glyphs without replacing its default face.
 	static void AddFonts(ImFontAtlas* atlas, const std::string& fontFile);
 	// Exo 2 Regular and SemiBold, and DSEG7 Classic Bold for numbers; null before AddFonts
 	static ImFont* TextFont();

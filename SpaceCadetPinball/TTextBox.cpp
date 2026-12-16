@@ -222,9 +222,36 @@ void TTextBox::DrawImGui()
 		auto& style = ImGui::GetStyle();
 		ImGui::PushFont(nullptr, style.FontSizeBase * fullscrn::GetScreenToPinballRatio() / style.FontScaleDpi);
 
-		// ToDo: centered text in FT
 		ImGui::PushStyleColor(ImGuiCol_Text, pb::TextBoxColor);
-		ImGui::TextWrapped("%s", text);
+		if (pb::FullTiltMode)
+		{
+			auto font = ImGui::GetFont();
+			auto fontSize = ImGui::GetFontSize();
+			auto origin = ImGui::GetCursorScreenPos();
+			auto room = ImGui::GetContentRegionAvail().x;
+			auto wrapWidth = std::max(1.0f, room);
+			auto textEnd = text + std::strlen(text);
+			// Full Tilt's system-font text is centered horizontally, but remains top-aligned.
+			auto y = origin.y;
+			auto drawList = ImGui::GetWindowDrawList();
+			auto color = ImGui::GetColorU32(ImGuiCol_Text);
+			for (auto start = text; start < textEnd;)
+			{
+				auto end = font->CalcWordWrapPosition(fontSize, start, textEnd, wrapWidth);
+				auto visibleEnd = end;
+				while (visibleEnd > start && (ImCharIsBlankA(visibleEnd[-1]) || visibleEnd[-1] == '\r'))
+					--visibleEnd;
+				auto width = font->CalcTextSizeA(fontSize, FLT_MAX, 0, start, visibleEnd).x;
+				auto x = origin.x + std::max(0.0f, (room - width) * 0.5f);
+				drawList->AddText(font, fontSize, {x, y}, color, start, visibleEnd);
+				start = ImTextCalcWordWrapNextLineStart(end, textEnd);
+				y += fontSize;
+			}
+		}
+		else
+		{
+			ImGui::TextWrapped("%s", text);
+		}
 		ImGui::PopStyleColor();
 		ImGui::PopFont();
 	}
