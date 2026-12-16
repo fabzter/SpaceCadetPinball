@@ -58,27 +58,36 @@ if [[ -e "$OUT" ]]; then
 	exit 1
 fi
 
-# build-mac-app.sh creates an intermediate DMG; its app is the same universal
-# build, but the release image is assembled below with licenses and signing.
-env -u GAME_DATA_DIR bash build-mac-app.sh
-SOURCE_DMG="$ROOT/SpaceCadetPinball-$VERSION-mac.dmg"
-if [[ ! -f "$SOURCE_DMG" ]]; then
-	echo "error: build-mac-app.sh did not create $SOURCE_DMG" >&2
-	exit 1
-fi
-
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/scp-macos-release.XXXXXX")"
 MOUNT="$WORK/mounted-build"
 STAGE="$WORK/stage"
 VERIFY_MOUNT="$WORK/verify-mount"
+SOURCE_DMG="$ROOT/SpaceCadetPinball-$VERSION-mac.dmg"
+PREVIOUS_SOURCE_DMG="$WORK/previous-mac.dmg"
+had_previous_source_dmg=0
+if [[ -e "$SOURCE_DMG" ]]; then
+	mv "$SOURCE_DMG" "$PREVIOUS_SOURCE_DMG"
+	had_previous_source_dmg=1
+fi
 mkdir -p "$MOUNT" "$STAGE/Licenses" "$VERIFY_MOUNT"
 cleanup() {
 	for m in "$MOUNT" "$VERIFY_MOUNT"; do
 		hdiutil detach "$m" >/dev/null 2>&1 || true
 	done
+	if [[ "$had_previous_source_dmg" -eq 1 && ! -e "$SOURCE_DMG" ]]; then
+		mv "$PREVIOUS_SOURCE_DMG" "$SOURCE_DMG" 2>/dev/null || true
+	fi
 	rm -rf "$WORK"
 }
 trap cleanup EXIT
+
+# build-mac-app.sh creates an intermediate DMG; its app is the same universal
+# build, but the release image is assembled below with licenses and signing.
+env -u GAME_DATA_DIR bash build-mac-app.sh
+if [[ ! -f "$SOURCE_DMG" ]]; then
+	echo "error: build-mac-app.sh did not create $SOURCE_DMG" >&2
+	exit 1
+fi
 
 hdiutil attach -readonly -nobrowse -mountpoint "$MOUNT" "$SOURCE_DMG" >/dev/null
 ditto "$MOUNT/SpaceCadetPinball.app" "$STAGE/SpaceCadetPinball.app"
