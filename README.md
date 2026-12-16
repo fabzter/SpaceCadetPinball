@@ -4,7 +4,16 @@
 
 ![Space Cadet pinball table in SpaceCadetPinball](Screenshots/screenshot-1.jpg)
 
-The classic Windows pinball table, reverse-engineered from `3D Pinball for Windows - Space Cadet` and rebuilt as a cross-platform C++ port on SDL3. It runs on desktop Windows, Linux and macOS and plays the original data files from either the Windows or the Full Tilt! Pinball release. This fork also plays Full Tilt!'s Dragon's Keep from `DRAGON.DAT` and Skulduggery from `PIRATES.DAT` ([Dragon's Keep](docs/setup.md#dragons-keep), [Skulduggery](docs/setup.md#skulduggery)).
+Remember the Space Cadet table that came with Windows? This project brings it to modern desktops — and goes beyond the Windows pack-in. It is a cross-platform C++/SDL3 port of [k4zmu2a's reverse-engineered game](https://github.com/k4zmu2a/SpaceCadetPinball), built on [simonsteiner's fork](https://github.com/simonsteiner/SpaceCadetPinball). Bring your own original game data; the project does not distribute it.
+
+## Three tables, two ways to play
+
+- **Space Cadet:** play with data from either *3D Pinball for Windows* (`PINBALL.DAT`) or the original *Full Tilt! Pinball* (`CADET.DAT`), including Full Tilt!'s higher-resolution artwork.
+- **Dragon's Keep and Skulduggery:** the other two *Full Tilt!* tables are playable too, using `DRAGON.DAT` and `PIRATES.DAT` from your own copy. Their in-game text is currently English.
+- **Choose your edition:** switch between **Space Cadet 2026**, with a modernized presentation and HUD, and **Classic**. Both use the same table physics and rules.
+- **Make it your own:** choose a table in-game; each has its own high scores and statistics. The project also offers configurable controls, gamepad support and rumble, high-refresh rendering, optional upscaled art and visual effects, and music playback. See the [setup guide](docs/setup.md) for options and platform requirements.
+
+The macOS package below is experimental: it has been smoke-tested on Apple Silicon, not exhaustively tested across every table, controller, and graphics option. Full Tilt! support should not be read as a claim that every original feature has been perfectly reproduced.
 
 ## macOS build (experimental)
 
@@ -16,7 +25,7 @@ This fork publishes a packaged macOS build: **[Space Cadet Pinball 2.1.1 DEV —
 * Ad-hoc signed but **not notarized**, so macOS may show a security warning when you open it.
 * Third-party licenses are included in the disk image.
 
-**No game data is included.** You need files from a copy you own: `PINBALL.DAT` together with its sound and music files (and optionally `PINBALL.EXE` for the original message font). You may put them in `~/Library/Application Support/SpaceCadetPinball/` or another location documented by the project ([where game data goes](docs/setup.md#game-data)).
+**No game data is included.** Supply the data for the tables you want to play from a copy you own: Windows Space Cadet's `PINBALL.DAT` **or** Full Tilt!'s `CADET.DAT`, plus `DRAGON.DAT` and/or `PIRATES.DAT` for the other tables, with their accompanying sound and music files. `PINBALL.EXE` is optional and supplies the original Windows table-message font. See [game data and folder layout](docs/setup.md#game-data), including the Full Tilt! `SOUND` folders.
 
 ## About this fork
 
@@ -31,7 +40,7 @@ cp -r /path/to/original-game/. bin/  # PINBALL.DAT with its .WAV and .MID files,
 ./bin/SpaceCadetPinball
 ```
 
-The game data is not included: copy it from a Windows XP or Windows 2000 installation or CD you own ([where to find it](docs/setup.md#game-data)). Ubuntu, Fedora and other platforms, data search paths and troubleshooting are in [docs/setup.md](docs/setup.md).
+Game data is not included: use files from a Windows or Full Tilt! copy you own ([where to find and place them](docs/setup.md#game-data)). Ubuntu, Fedora and other platforms, data search paths and troubleshooting are in [docs/setup.md](docs/setup.md).
 
 ## Docs
 
