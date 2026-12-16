@@ -18,7 +18,9 @@ Run `BuildForWindows.ps1` from the repository root on Windows with Visual Studio
 
 Run `bash build-mac-app.sh` on a Mac. It builds the `macos` preset, which downloads checksum-pinned SDL sources and links them statically into a universal (`arm64` and `x86_64`) binary, and writes `SpaceCadetPinball-<version>-mac.dmg`.
 
-The `Make Release Builds` GitHub workflow (`.github/workflows/ReleaseBuilds.yml`) runs the same script on a `macos-26` runner when triggered manually. It builds the branch it was triggered on and uploads the DMG as the `mac-build` artifact. It hasn't been run since the switch to presets, but the `Build` workflow builds the same `macos` preset on every pull request.
+For the distributable image, run `bash tools/build-macos-release.sh` from a clean checkout on a Mac. It calls the same build script, adds the third-party licenses, ad-hoc signs and verifies the app, checks that no game data is present, and writes `dist/SpaceCadetPinball-<version>-macos-universal.dmg`. Pass `--out-dir DIR` to put the image elsewhere. The script refuses dirty checkouts, existing outputs, and configured game data.
+
+The `Make Release Builds` GitHub workflow (`.github/workflows/ReleaseBuilds.yml`) runs the release script on a `macos-26` runner when triggered manually. It builds the branch it was triggered on and uploads the DMG as the `mac-build` artifact.
 
 ## Web (GitHub Pages)
 

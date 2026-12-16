@@ -17,7 +17,7 @@ The macOS package below is experimental: it has been smoke-tested on Apple Silic
 
 ## macOS build (experimental)
 
-This fork publishes a packaged macOS build: **[Space Cadet Pinball 2.1.1 DEV — macOS universal](https://github.com/fabzter/SpaceCadetPinball/releases/tag/v2.1.1-dev-macos.1)**.
+This fork publishes a packaged macOS build: **[Space Cadet Pinball 2.1.1 DEV — macOS universal](https://github.com/fabzter/SpaceCadetPinball/releases/tag/v2.1.1-dev-macos.2)**.
 
 * Experimental developer build (`2.1.1 DEV`), not an official upstream release.
 * Universal app for Apple Silicon and Intel Macs; requires macOS 13.3 or newer.
